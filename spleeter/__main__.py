@@ -9,7 +9,7 @@ USAGE: python -m spleeter {train,evaluate,separate} ...
 Notes:
     All critical import involving TF, numpy or Pandas are deported to
     command function scope to avoid heavy import on CLI evaluation,
-    leading to large bootstraping time.
+    leading to large bootstrapping time.
 """
 import json
 from functools import partial

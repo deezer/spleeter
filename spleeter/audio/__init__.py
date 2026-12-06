@@ -7,7 +7,7 @@ tools for manipulating audio content such as :
 
 - Audio adapter class for abstract interaction with audio file.
 - FFMPEG implementation for audio adapter.
-- Waveform convertion and transforming functions.
+- Waveform conversion and transforming functions.
 """
 
 # Python 3.11 is not backward compatible for String Enum

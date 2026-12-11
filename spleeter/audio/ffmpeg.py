@@ -161,7 +161,7 @@ class FFMPEGProcessAudioAdapter(AudioAdapter):
         if isinstance(path, Path):
             path = str(path)
         directory = os.path.dirname(path)
-        if not os.path.exists(directory):
+        if directory and not os.path.exists(directory):
             raise SpleeterError(f"output directory does not exists: {directory}")
         logger.debug(f"Writing file {path}")
         input_kwargs = {"ar": sample_rate, "ac": data.shape[1]}
@@ -177,9 +177,10 @@ class FFMPEGProcessAudioAdapter(AudioAdapter):
             .run_async(pipe_stdin=True, pipe_stderr=True, quiet=True)
         )
         try:
-            process.stdin.write(data.astype("<f4").tobytes())
-            process.stdin.close()
-            process.wait()
+            _, stderr = process.communicate(data.astype("<f4").tobytes())
         except IOError:
             raise SpleeterError(f"FFMPEG error: {process.stderr.read()}")
+        if process.returncode != 0:
+            error_message = stderr.decode(errors="replace") if stderr else ""
+            raise SpleeterError(f"FFMPEG error: {error_message}")
         logger.info(f"File {path} written succesfully")

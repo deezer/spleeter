@@ -7,7 +7,7 @@ __email__ = "spleeter@deezer.com"
 __author__ = "Deezer Research"
 __license__ = "MIT License"
 
-from os.path import join
+from os.path import exists, join
 from tempfile import TemporaryDirectory
 
 import ffmpeg  # type: ignore
@@ -77,3 +77,35 @@ def test_save(adapter, audio_data):
         assert stream["codec_type"] == "audio"
         assert stream["channels"] == 2
         assert stream["duration"] == "10.919184"
+
+
+def test_save_relative_filename(adapter, audio_data, monkeypatch):
+    """Test saving to a bare filename in the current working directory."""
+    with TemporaryDirectory() as directory:
+        monkeypatch.chdir(directory)
+        adapter.save("ffmpeg-save.wav", audio_data[0][:4410], audio_data[1])
+        saved_path = join(directory, "ffmpeg-save.wav")
+        assert exists(saved_path)
+        probe = ffmpeg.probe(saved_path)
+        assert probe["streams"][0]["codec_type"] == "audio"
+
+
+def test_save_missing_directory_error(adapter, audio_data):
+    """Test saving into a non-existent directory raises SpleeterError."""
+    with TemporaryDirectory() as directory:
+        path = join(directory, "missing_dir", "out.wav")
+        with raises(SpleeterError):
+            adapter.save(path, audio_data[0][:4410], audio_data[1])
+
+
+def test_save_ffmpeg_error(adapter, audio_data):
+    """Test that non-zero ffmpeg exit code raises SpleeterError."""
+    with TemporaryDirectory() as directory:
+        path = join(directory, "bad.wav")
+        with raises(SpleeterError):
+            adapter.save(
+                path,
+                audio_data[0][:4410],
+                audio_data[1],
+                codec="nonexistent_codec_xyz",
+            )

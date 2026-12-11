@@ -204,7 +204,7 @@ class EstimatorSpecBuilder(object):
         elif loss_type == self.WEIGHTED_L1_MASK:
             losses = {
                 name: tf.reduce_mean(
-                    tf.reduce_mean(labels[name], axis=[1, 2, 3], keep_dims=True)
+                    tf.reduce_mean(labels[name], axis=[1, 2, 3], keepdims=True)
                     * tf.abs(output - labels[name])
                 )
                 for name, output in output_dict.items()
